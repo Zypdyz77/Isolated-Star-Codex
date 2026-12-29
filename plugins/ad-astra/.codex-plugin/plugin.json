@@ -1,0 +1,18 @@
+{
+  "name": "ad-astra",
+  "version": "1.2.1",
+  "description": "通过孤星启动器加载完整主题，用本插件开关随时启停，另附三套浅色配色码。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Ad Astra · 孤星主题",
+    "shortDescription": "通过孤星启动器打开 Codex 后，在此随时切换完整主题。",
+    "longDescription": "通过 Ad-Astra-Launcher-v1.1.exe 启动 Codex 后，打开开关即可加载孤星，关闭开关即可恢复原界面。按 Ctrl + Alt + J 调整主题。直接从官方入口启动时，只提供原生配色码和使用说明。",
+    "category": "Productivity",
+    "brandColor": "#B93A32",
+    "logo": "./assets/icon.svg",
+    "defaultPrompt": [
+      "如何启用和切换孤星主题？",
+      "给我特里蒙、先驱计划和保存者的 Codex 原生主题码。"
+    ]
+  }
+}

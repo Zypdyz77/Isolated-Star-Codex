@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>孤星 · Codex 离线预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:256px minmax(0,1fr);grid-template-rows:52px minmax(0,1fr);height:100dvh;background:#eee;color:#23272d;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}
+header{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:0 20px}
+header b{margin-right:auto;font:600 12px Consolas,monospace;letter-spacing:.12em}
+button{font:inherit;color:inherit;border:1px solid var(--aa-sideBorder);border-radius:7px;padding:6px 12px;cursor:pointer;background:var(--aa-elev)}
+button:hover{border-color:var(--aa-accent)}
+aside{position:relative;min-height:0;display:flex;flex-direction:column;--spacing-nav-row-gap:1px}
+.sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+[data-sidebar-primary-navigation]{padding-inline:8px;flex:none}
+.mode-bar{container:navigation-header/inline-size;display:flex;align-items:center;justify-content:space-between;margin:7px 0 9px 6px;height:36px}
+#mode{display:flex;align-items:center;gap:7px;padding:3px 5px;border:none;background:transparent;margin-left:-5px}
+#mode:hover,#mode[aria-expanded=true],#modes button:hover,#modes button:focus-visible{background:var(--aa-sideHover,#0001)}
+#mode span{display:flex;align-items:center}
+#mode .chevron,.tools,aside p svg,[data-sidebar-destination] svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tools{margin-right:6px;color:var(--aa-ink2)}
+#modes{position:absolute;top:46px;left:9px;z-index:2;width:min(224px,95%);padding:5px;border:1px solid var(--aa-line,#ccc);border-radius:11px;background:var(--aa-pop,white);box-shadow:0 4px 18px #11131721}
+#modes button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px}
+#modes span{display:block}
+#modes small{font-size:12px;color:var(--aa-ink2)}
+#modes [aria-current=true]::after{content:"✓";float:right;margin-top:-30px;color:var(--aa-accent)}
+[data-sidebar-nav-list]{display:flex;flex-flow:column;gap:var(--spacing-nav-row-gap)}
+[data-sidebar-destination],aside p,[data-app-action-sidebar-thread-row]{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;border-radius:9px;margin:0}
+aside p svg,[data-sidebar-destination] svg{width:15px;height:15px;flex:none}
+[data-sidebar-destination]:hover,aside p:hover{background:var(--aa-sideHover)}
+[data-app-action-sidebar-scroll]{overflow:auto;flex:1;scrollbar-width:thin;padding-top:var(--spacing-nav-row-gap)}
+.projects{padding:0 8px 16px}
+aside h4{margin:22px 8px 6px;font-size:13px;color:var(--aa-ink2)}
+[data-app-action-sidebar-thread-row]{margin:1px 0;padding-left:33px;justify-content:space-between}
+time{opacity:.68;font-size:11px}
+main{display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px 6% 36px}
+#home,#thread,#composer{width:100%;max-width:730px}
+#home{margin:auto;text-align:center;font-size:clamp(20px,2.1vw,28px);font-weight:500}
+#thread{margin:auto;padding-bottom:34px;line-height:1.85}
+[data-user-message-bubble]{width:fit-content;margin-left:auto;padding:10px 18px}
+[data-response-annotation-target]{margin-top:34px}
+pre{padding:16px;overflow:auto}
+.demo-changes{border:1px solid var(--aa-line);border-radius:12px;overflow:hidden;margin-top:16px}
+.demo-changes>div{display:flex;align-items:center;padding:8px 14px;gap:12px;font-size:13px}
+.demo-changes>div+div{border-top:1px solid var(--aa-line)}
+.demo-changes>div>span:first-child{margin-right:auto}
+.demo-changes .plus{color:var(--color-codex-git-added)}
+.demo-changes .minus{color:var(--color-codex-git-deleted)}
+.demo-changes .text-default{color:var(--color-text);font:13px Consolas,monospace}
+.demo-changes .secondary{color:var(--aa-ink2)}
+#composer{padding-top:35px}
+[data-composer-surface-variant]{padding:18px}
+textarea{display:block;width:100%;resize:none;font:15px "Microsoft YaHei UI";border:0;outline:0;height:66px}
+textarea::placeholder{color:var(--aa-ink3)}
+#actions{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--aa-ink2)}
+#actions button{font-size:19px;line-height:30px;width:30px;border-radius:50%;padding:0;margin-left:auto}
+#report{position:fixed;bottom:0;left:0;background:white;color:black}
+@media(max-width:760px){aside,header b{display:none}body{grid-template-columns:1fr}header{justify-content:space-between;padding:0 8px;gap:4px;font-size:12px}main{padding:15px}#home{margin-top:22px}}
+</style>
+<header data-app-shell-header-toolbar><b>CODEX　 /　 离线预览</b><button id="view">预览对话</button><button id="power">停用主题</button><div id="titlebar"></div></header>
+<aside data-sidebar-navigation-root>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 11h18"/></symbol>
+</defs></svg>
+<div data-sidebar-primary-navigation>
+  <div class="mode-bar">
+    <button id="mode" aria-haspopup="menu" aria-expanded="false" aria-label="切换模式，当前模式为 Codex">
+      <span><span><span class="sr-only">Codex</span><svg data-no-autosize aria-hidden="true" width="62" height="24"><text y="18" fill="currentColor" font-size="18" font-weight="600">Codex</text></svg></span></span>
+      <svg class="chevron" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    </button>
+    <svg class="tools" width="52" height="18" viewBox="0 0 52 18" aria-hidden="true"><path d="M2 5h13M4 9h9M6 13h5M45 12l5 5"/><circle cx="41" cy="8" r="5.5"/></svg>
+  </div>
+  <div data-sidebar-nav-list>
+    <div data-sidebar-destination="new-chat"><svg viewBox="0 0 24 24"><path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5M9 15l1-4 8-8a2 2 0 0 1 3 3l-8 8Z"/></svg>新聊天</div>
+    <div data-sidebar-destination="dot"><svg viewBox="0 0 24 24"><path d="M6 5a7 7 0 0 1 12 0 7 7 0 0 1 3 10q-1 4-5 4-5 5-10 0-5-1-4-7-1-5 4-7Z"/><path d="M7 11q1-2 3 0m4 0q1-2 3 0"/></svg>dot</div>
+  </div>
+</div>
+<div data-app-action-sidebar-scroll><div>
+<div data-sidebar-primary-navigation><div data-sidebar-nav-list>
+  <div data-sidebar-destination="library"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="15" rx="3"/><path d="M7 6V5q0-3 3-3h8q3 0 3 3v10q0 3-4 3"/></svg>资料空间</div>
+  <div data-sidebar-destination="review"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M5 8v8m14 0V9q0-4-4-4h-4m3-3-3 3 3 3"/></svg>代码审查</div>
+  <div data-sidebar-destination="plugins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7a5 5 0 1 1-5 5m3-3 2-2-2-2m7 6v3q0 4 4 2"/></svg>插件</div>
+  <div data-sidebar-destination="more"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="4"/><circle cx="18" cy="6" r="4"/><circle cx="6" cy="18" r="4"/><circle cx="18" cy="18" r="4"/></svg>更多</div>
+</div></div>
+<div class="projects">
+<h4>项目</h4><p><svg><use href="#folder"/></svg>Lone Trail Core</p><p><svg><use href="#folder"/></svg>Ad Astra</p>
+<div data-app-action-sidebar-thread-row aria-current="page">Orbital Navigation <time>1d</time></div>
+<div data-app-action-sidebar-thread-row>Telemetry <time>2d</time></div>
+<div data-app-action-sidebar-thread-row>Trimount Archive <time>3d</time></div>
+<p><svg><use href="#folder"/></svg>Rhine Lab</p><p><svg><use href="#folder"/></svg>Flight Dynamics</p><p><svg><use href="#folder"/></svg>Star Chart</p><p><svg><use href="#folder"/></svg>Mission Control</p>
+</div></div></div>
+<div id="modes" role="menu" aria-labelledby="mode" hidden>
+  <button role="menuitem"><span>ChatGPT</span><small>创作、学习和探索</small></button>
+  <button role="menuitem" aria-current="true"><span>Codex</span><small>构建、调试和发布</small></button>
+</div>
+</aside>
+<main data-app-shell-main-surface>
+<div id="home">我们应该在 Ad Astra 中做些什么？</div>
+<div id="thread" hidden>
+<div data-user-message-bubble>怎样计算卫星绕地球飞行一周的时间？</div>
+<div data-response-annotation-target>对于圆形轨道，可以用轨道半径 <code>r</code> 和地球引力常数计算周期。
+<pre><code><span style="color:var(--color-codex-syntax-keyword)">const</span> mu = <span style="color:var(--color-codex-syntax-literal)">398600.44</span>;  <span style="color:var(--color-codex-syntax-comment)">// km³/s²</span>
+<span style="color:var(--color-codex-syntax-keyword)">const</span> r = 6371 + 400;
+<span style="color:var(--color-codex-syntax-keyword)">const</span> seconds = 2 * Math.PI * Math.sqrt(r ** 3 / mu);</code></pre>
+在距地表 400 公里的圆轨道上，绕行一周约需 <strong>92 分钟</strong>。
+<div class="demo-changes bg-surface-elevated [--resource-card-row-padding-x:1rem]">
+<div class="group/turn-diff-header"><span>已编辑 2 个文件</span><span class="secondary">示例变更</span></div>
+<div class="desktop:dark:bg-surface-elevated-secondary/50"><span class="text-default">src/orbit.js</span><span class="plus">+12</span><span class="minus">−4</span></div>
+<div class="desktop:dark:bg-surface-elevated-secondary/50"><span class="text-default">tests/orbit.test.js</span><span class="plus">+6</span><span class="minus">−1</span></div>
+</div></div></div>
+<div id="composer" data-thread-scroll-footer><div data-codex-composer-root data-composer-placement="home"><div data-composer-surface-variant="default">
+<textarea aria-label="预览输入" placeholder="描述任务或提出问题（仅供预览）"></textarea>
+<div id="actions"><span>⊕</span>本地工作区　⌄<button type="submit" aria-label="切换示例对话">↑</button></div></div></div></div>
+</main>
+<output id="report"></output>
+<script src="preview/host.js"></script>
+<script src="themes/phases.js"></script>
+<script src="styles/surface.js"></script>
+<script src="styles/orbit.js"></script>
+<script src="sidebar.js"></script>
+<script src="main.js"></script>
+<script src="preview/check.js"></script>
+</html>

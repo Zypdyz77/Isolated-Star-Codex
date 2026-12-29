@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad Astra · 孤星配色</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1200px;margin:auto;padding:4vh 4vw 30px;font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#24262a;background:#eeeDE8}
+header{border-top:3px solid;padding-top:20px;margin-bottom:24px}
+small,code{font:12px Consolas,monospace;letter-spacing:.05em}
+span{float:right}
+h1{font-size:clamp(24px,4vw,38px);margin:3px 0}
+p{margin:6px 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+article{color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px;position:relative;overflow:hidden;background:var(--bg)}
+article:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(to right,var(--teal) 25%,var(--ochre) 25% 50%,var(--accent) 50%)}
+h2{font-size:20px;margin:16px 0 0}
+article p{min-height:48px;font-size:14px}
+.sample{display:flex;gap:7px;margin:14px 0 20px;align-items:center}
+i{width:19px;height:19px;border-radius:50%;background:var(--ink)}
+i+i{background:var(--accent)}i+i+i{background:var(--teal)}
+code{margin-left:auto}
+a,button{color:inherit;font:inherit;font-size:14px;cursor:pointer}
+button{background:var(--elev);padding:8px 14px;border:1px solid var(--line);border-bottom:2px solid var(--accent);border-radius:7px;margin-right:8px}
+button:hover{border-color:var(--ink)}
+textarea{width:100%;margin-top:12px}
+footer{margin-top:20px;font-size:14px}
+</style></head><body>
+<header><small>AD ASTRA　 /　 LONE TRAIL</small><h1>孤星 · Codex 原生配色</h1>
+<p>复制一套主题码，打开 Codex 的<strong>设置 → 外观</strong>，在浅色主题下点击<strong>导入</strong>，粘贴并确认。</p>
+<p>建议先复制原主题留作恢复。三款配色均适用于浅色外观。</p></header>
+<main><article style="--bg:#f3f1e8;--ink:#181a1f;--elev:#faf9f3;--line:#d1cdc0;--accent:#b93a32;--teal:#74b8ae;--ochre:#e59a38">
+<small>RL-01　/　LUNAR<span>浅色主题</span></small>
+<h2>特里蒙穹顶 · 白昼</h2><p>从来没有人质疑日升月落，也没有人质疑万物生长。</p>
+<div class="sample"><i></i><i></i><i></i><code>#F3F1E8　#181A1F</code></div>
+<button type="button">复制浅色主题码</button> <a href="plugins/ad-astra/skills/astra-help/colors/lunar.txt">查看原文</a>
+<textarea hidden readonly aria-label="特里蒙主题码">codex-theme-v1:{"codeThemeId":"codex","theme":{"accent":"#b93a32","accentSource":"custom","contrast":45,"fonts":{"code":null,"ui":null},"ink":"#181a1f","opaqueWindows":true,"semanticColors":{"diffAdded":"#146136","diffRemoved":"#9d2121","skill":"#85221c"},"surface":"#f3f1e8"},"variant":"light"}</textarea></article>
+
+<article style="--bg:#f2ecdf;--ink:#1e1c1a;--elev:#faf6ec;--line:#d1c6b2;--accent:#e0641e;--teal:#b8421a;--ochre:#f09c46">
+<small>RL-03　/　RHINE<span>浅色主题</span></small>
+<h2>先驱计划 · 莱茵卷宗</h2><p>科学是真切地看向每一个人。</p>
+<div class="sample"><i></i><i></i><i></i><code>#F2ECDF　#1E1C1A</code></div>
+<button type="button">复制浅色主题码</button> <a href="plugins/ad-astra/skills/astra-help/colors/rhine.txt">查看原文</a>
+<textarea hidden readonly aria-label="先驱计划主题码">codex-theme-v1:{"codeThemeId":"codex","theme":{"accent":"#e0641e","accentSource":"custom","contrast":45,"fonts":{"code":null,"ui":null},"ink":"#1e1c1a","opaqueWindows":true,"semanticColors":{"diffAdded":"#146136","diffRemoved":"#9d2121","skill":"#9e3e0b"},"surface":"#f2ecdf"},"variant":"light"}</textarea></article>
+
+<article style="--bg:#f6f6f6;--ink:#141414;--elev:#fcfcfc;--line:#cccccc;--accent:#181818;--teal:#9a9a9a;--ochre:#5c5c5c">
+<small>RL-05　/　MONOCHROME<span>浅色主题</span></small>
+<h2>保存者 · 旧日显像</h2><p>一万三千年的光阴，只在单色显像管里留下一道坐标。</p>
+<div class="sample"><i></i><i></i><i></i><code>#F6F6F6　#141414</code></div>
+<button type="button">复制浅色主题码</button> <a href="plugins/ad-astra/skills/astra-help/colors/monochrome.txt">查看原文</a>
+<textarea hidden readonly aria-label="保存者主题码">codex-theme-v1:{"codeThemeId":"codex","theme":{"accent":"#181818","accentSource":"custom","contrast":45,"fonts":{"code":null,"ui":null},"ink":"#141414","opaqueWindows":true,"semanticColors":{"diffAdded":"#146136","diffRemoved":"#9d2121","skill":"#121212"},"surface":"#f6f6f6"},"variant":"light"}</textarea></article>
+</main>
+<footer>颜色预览仅供参考。原生配色由 Codex 外观设置管理。需要轨道背景和自定义布局时，请用孤星启动器打开 Codex，再通过插件开关控制完整主题。</footer>
+<script>
+for(const button of document.querySelectorAll('button')){
+ const text=button.parentNode.querySelector('textarea');
+ const caption=button.textContent;
+ button.onclick=async()=>{
+   try{await navigator.clipboard.writeText(text.value);button.textContent='已复制';}
+   catch{ text.hidden=false;text.select();button.textContent='请按 Ctrl + C'; }
+   setTimeout(()=>button.textContent=caption,2400);
+ };
+}
+</script></body></html>

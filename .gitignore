@@ -1,0 +1,7 @@
+/launcher/theme.generated.js
+/isolated-test.txt
+*.pending
+*.bak
+*.zip
+Thumbs.db
+.DS_Store

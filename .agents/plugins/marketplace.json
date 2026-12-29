@@ -1,0 +1,20 @@
+{
+  "name": "astra-local",
+  "interface": {
+    "displayName": "孤星 · 本地主题"
+  },
+  "plugins": [
+    {
+      "name": "ad-astra",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ad-astra"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

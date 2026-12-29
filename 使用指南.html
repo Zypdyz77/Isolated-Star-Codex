@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>孤星 · 安装与使用指南</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1024px;padding:32px clamp(18px,5vw,60px) 52px;background:#f3f1e8;color:#181a1f;font:16px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header{border-top:5px solid transparent;border-image:linear-gradient(90deg,#74b8ae 25%,#e59a38 25% 50%,#b93a32 50%) 1;padding-top:24px}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,4vw,40px);line-height:1.35;margin:8px 0 14px}
+h2{font-size:22px;line-height:1.4}h2 span,small{font:600 14px/1.7 Consolas,monospace;letter-spacing:.07em;color:#85221c}
+h2 span{padding-right:14px}
+section{border-top:1px solid #c6c1b3;padding:24px 0 14px}
+a{color:#85221c;text-underline-offset:4px}
+header img{max-width:100%;height:auto;border-radius:12px;display:block;margin:23px 0;border:1px solid #c6c1b3}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button,nav a{font:inherit;cursor:pointer;border:1px solid #c6c1b3;border-radius:8px;padding:6px 14px;background:#faf9f3;text-decoration:none;color:#181a1f}
+button,nav a:first-child{color:white;background:#9f2d26;border-color:#9f2d26}
+button:hover,nav a:hover{border-color:#85221c;box-shadow:0 0 0 2px #b93a3240}
+pre{background:#eae6d9;padding:14px;border-radius:8px;border:1px solid #d1cdc0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.75 Consolas,monospace;margin:12px 0}
+strong,code{overflow-wrap:anywhere}
+kbd{font:600 15px Consolas,monospace;padding:3px 6px;border:1px solid #c6c1b3;background:#faf9f3;border-radius:4px}
+ol,ul{margin:12px 0;padding-left:24px}li{margin:8px 0}details{margin:16px 0}summary{cursor:pointer;font-weight:600;color:#85221c}
+.guide{display:grid;grid-template-columns:1fr minmax(200px,33%);gap:20px;align-items:start}.guide img{width:100%;display:block}
+footer{font-size:14px;color:#3b4048;border-top:1px solid #c6c1b3;padding-top:18px}
+@media(max-width:640px){.guide{display:block}.guide img{width:min(100%,320px);margin:auto}}
+</style>
+<header>
+<small>AD ASTRA　 /　 WINDOWS x64　 /　 1.1.4</small>
+<h1>孤星 · 安装与使用指南</h1>
+<p>想先看看效果，可以直接打开离线预览。想把星轨背景、透明对话和主题控制台带到 Codex，请按下方三步安装。</p>
+<nav><a href="#install">开始安装</a><a href="预览.html">离线预览</a><a href="原生配色.html">只复制配色码</a></nav>
+<img src="assets/light.png" width="1920" height="1230" alt="离线示例中的特里蒙主题首页">
+</header>
+<section id="install">
+<h2><span>01</span>准备好文件夹和 Codex</h2>
+<p>将 ZIP 完整解压到长期保留的目录。请保留 <code>.agents</code> 和 <code>plugins</code> 文件夹。使用 Windows 应用包版 Codex，先在「设置 → 外观」选择浅色，让窗口按钮显示为深色。</p>
+<p>保存工作，再从系统托盘彻底退出 Codex。使用完整主题无需安装 Codex++。</p>
+</section>
+<section>
+<h2><span>02</span>首次安装插件开关</h2>
+<p>在解压目录中找到 <strong>Ad-Astra-Launcher-v1.1.exe</strong>。点击文件夹顶部地址栏，输入 <kbd>powershell</kbd> 后按回车。依次运行下面两条命令，第一条末尾的点表示当前文件夹。</p>
+<pre id="market">codex plugin marketplace add .</pre>
+<button data-copy="market">复制第一条</button>
+<p style="margin-top:18px">第一条成功后，在同一个窗口运行第二条。</p>
+<pre id="plugin">codex plugin add ad-astra@astra-local</pre>
+<button data-copy="plugin">复制第二条</button>
+<details><summary>提示找不到 codex 命令怎么办？</summary>
+<p>在同一个 Windows PowerShell 窗口运行下方命令，尝试使用桌面应用自带的 CLI。安装成功后直接进入第三步。</p>
+<pre id="fallback">$app = Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
+if (!$app) { throw '请先安装 Windows 版 Codex 桌面应用。' }
+$cli = Join-Path $app.InstallLocation 'app\resources\codex.exe'
+if (!(Test-Path -LiteralPath $cli)) { throw '当前客户端未包含此路径的 CLI，请检查 Codex CLI 安装。' }
+&amp; $cli plugin marketplace add .
+if ($LASTEXITCODE -eq 0) { &amp; $cli plugin add ad-astra@astra-local }</pre>
+<button data-copy="fallback">复制备用命令</button>
+</details>
+</section>
+<section class="guide">
+<div>
+<h2><span>03</span>从启动器进入工作区</h2>
+<p>双击 <strong>Ad-Astra-Launcher-v1.1.exe</strong>，在「设置 → 插件」中确认「Ad Astra · 孤星主题」开关已开启。</p>
+<p>按 <kbd>Ctrl + Alt + J</kbd> 或点击顶部配色按钮，选择特里蒙、先驱计划或保存者。背景不透明度默认为 55%，可单独开关网格、星轨、首页定位标记和指示灯动画。</p>
+<p><strong>以后完全退出 Codex 后，只需重新双击启动器。</strong> 可为它创建桌面快捷方式。直接从官方入口启动时，仅提供插件说明与配色码。</p>
+<p>启动器沿用 v1.1 文件名，实际版本为 1.1.4，插件开关版本为 1.2.1。</p>
+</div>
+<a href="assets/control.png"><img src="assets/control.png" alt="点击查看控制台大图"></a>
+</section>
+<section>
+<h2>日常操作与排错</h2>
+<ul>
+<li>点击侧栏 <strong>AD ASTRA</strong> 字标切换 Codex 和 ChatGPT。点击小箭头可以查看原生模式菜单。</li>
+<li>主题没有出现时，请确认已从启动器进入、插件开关已开启，并取消托盘菜单中的「临时暂停本次主题」。</li>
+<li>只有背景消失时，检查不透明度是否大于 0，以及「星轨与刻度」是否勾选。</li>
+<li>如果只想换颜色，先在 Codex 外观设置中保存原有浅色主题码，再打开 <a href="原生配色.html">原生配色</a>，复制一款配色码，在浅色主题下点击「导入」。</li>
+</ul>
+</section>
+<section>
+<h2>停用与卸载</h2>
+<p>关闭插件开关即可停用。彻底卸载时，完全退出 Codex，再在 PowerShell 依次运行以下命令。使用备用安装方式时，请在同一窗口用 <code>&amp; $cli</code> 代替开头的 <code>codex</code>。</p>
+<pre>codex plugin remove ad-astra@astra-local
+codex plugin marketplace remove astra-local</pre>
+<p>成功后可删除解压文件夹。手动导入的原生配色与明暗设置会保留，可在「设置 → 外观」恢复。</p>
+</section>
+<footer>本项目是社区制作的第三方主题。启动器未经代码签名，通过本地调试管道在 Codex 页面中运行主题脚本，具备访问页面内容的能力。请只运行可信版本。<br><a href="https://github.com/Zypdyz77/Ad-Astra-Codex">查看源码与更新</a>　·　<a href="LICENSE">MIT 许可</a>　·　配色源自 Apollyonin / Ad Astra</footer>
+<script>
+for(const button of document.querySelectorAll('button[data-copy]')){
+ const label=button.textContent;
+ button.addEventListener('click',async()=>{
+  const field=document.getElementById(button.dataset.copy);
+  try{
+   await navigator.clipboard.writeText(field.textContent);
+   button.textContent='已复制';
+  }catch{
+   const range=document.createRange();range.selectNodeContents(field);
+   const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+   button.textContent='已选中，请按 Ctrl + C';
+  }
+  setTimeout(()=>button.textContent=label,2800);
+ });
+}
+</script>
+</html>
