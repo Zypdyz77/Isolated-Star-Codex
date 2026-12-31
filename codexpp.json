@@ -1,7 +1,7 @@
 {
   "id": "ad-astra-codex",
-  "name": "Ad Astra · 孤星",
-  "version": "1.1.4",
+  "name": "Isolated Star · 孤星",
+  "version": "1.2.1",
   "description": "三套浅色配色、透明对话、星轨与网格。通过标题栏的相位按钮打开控制台。",
   "icon": "assets/icon.svg",
   "engines": {

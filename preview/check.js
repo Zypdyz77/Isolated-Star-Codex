@@ -40,7 +40,7 @@ if(location.search==='?test'||location.hash==='#test'){
       }
       const mark=find(astraWordmark);
       check(getComputedStyle(mark).backgroundImage.includes('svg')&&getComputedStyle(find('#mode [data-no-autosize]')).display==='none',p.id+' 替换字标');
-      check(getComputedStyle(mark,'::before').content.includes('AD ASTRA')&&getComputedStyle(mark,'::after').content.includes(p.code.slice(0,5)),p.id+' 侧栏相位');
+      check(getComputedStyle(mark,'::before').content.includes('Isolated Star')&&getComputedStyle(mark,'::after').content.includes(p.code.slice(0,5)),p.id+' 侧栏相位');
       check(getComputedStyle(find('#mode .chevron')).display!=='none'&&!find('.aa-side'),p.id+' 保留原生菜单箭头');
       check(getComputedStyle(find('#thread pre code')).color===rgb(p.colors.ink),p.id+' 代码文字');
     }
@@ -79,9 +79,17 @@ if(location.search==='?test'||location.hash==='#test'){
       check(getComputedStyle(find('#mode [data-no-autosize]')).display!=='none','恢复原生标志');
       mount();check(active()==='rhine'&&document.querySelectorAll('.aa-switch').length===1,'重载');
     }
-    click('#mode');check(!modes.hidden&&!find('dialog').open,'打开模式菜单');
-    click('#modes button');check(find('#mode .sr-only').textContent==='ChatGPT'&&modes.hidden,'选择 ChatGPT');
-    click('#mode');click('#modes button:last-child');check(find('#mode .sr-only').textContent==='Codex','选择 Codex');
+    const currentMode=()=>find('#mode .sr-only').textContent;
+    const menuOpen=()=>!modes.hidden&&modeButton.getAttribute('aria-expanded')==='true';
+    click(astraWordmark);
+    check(menuOpen()&&currentMode()==='Codex'&&!find('dialog').open,'点击字标仅打开菜单');
+    check([...modes.querySelectorAll('[role=menuitem] span')].map(el=>el.textContent).sort().join(',')==='ChatGPT,Codex','显示两种模式');
+    modes.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    check(modes.hidden&&currentMode()==='Codex','取消选择保持 Codex');
+    click('#mode');
+    click('#modes button');check(currentMode()==='ChatGPT'&&modes.hidden,'手动选择 ChatGPT');
+    click(astraWordmark);check(menuOpen()&&currentMode()==='ChatGPT','再次点击保持 ChatGPT');
+    click('#modes button:last-child');check(currentMode()==='Codex'&&modes.hidden,'手动选择 Codex');
     click('.aa-switch');click('[data-reset]');click('[data-close]');
     check(!find('dialog').open&&active()==='lunar','重置');
     // 仅在测试页模拟原生额度变更，不为实际窗口或普通预览提供数值。

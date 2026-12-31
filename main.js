@@ -69,13 +69,13 @@ window.codexPlus.extension(ctx=>{
     const toggle=(key,label)=>`<label class="aa-row">${label}<input name="${key}" type="checkbox"></label>`;
     // Only bundled strings are used to build markup. Stored values go through DOM properties.
     box.innerHTML=`<div class="aa-inner">
-      <div class="aa-row"><div><span class="aa-micro">RHINE LAB　 /　 AD ASTRA</span><h2>孤星 · 主题控制台</h2></div>
+      <div class="aa-row"><div><span class="aa-micro">RHINE LAB　 /　 Isolated Star</span><h2>孤星 · 主题控制台</h2></div>
       ${modal?'<button type="button" data-close aria-label="关闭">✕</button>':''}</div>
       <div class="aa-options">${cards}</div>
       <p class="aa-micro" aria-live="polite" data-status></p>
       <label class="aa-row">背景图层不透明度<input name="strength" type="range" min="0" max="100" step="1"><output></output></label>
       ${toggle('grid','测绘网格')}${toggle('orbit','星轨与刻度')}${toggle('hud','首页仪表')}${toggle('motion','指示灯呼吸效果')}
-      <footer class="aa-row"><span class="aa-micro">LONE TRAIL　 /　 1.1</span><button type="button" data-reset>恢复默认</button></footer>
+      <footer class="aa-row"><span class="aa-micro">LONE TRAIL　 /　 1.2.1</span><button type="button" data-reset>恢复默认</button></footer>
     </div>`;
     const sync=()=>{
       for(const button of box.querySelectorAll('[data-phase]')) button.setAttribute('aria-pressed',String(phase.id===button.dataset.phase));
@@ -107,7 +107,6 @@ window.codexPlus.extension(ctx=>{
   }
   apply();
   ctx.effect(astraComposerField);
-  ctx.effect(astraModeSwitch);
   ctx.effect(astraUsage);
   ctx.effect(()=>controls(dialog,true));
   if(typeof ctx.registerSettingsPanel==='function')ctx.registerSettingsPanel({render({container}){

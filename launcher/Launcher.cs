@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Diagnostics;
 using System.Threading;
-using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
@@ -14,17 +14,17 @@ using System.Text.RegularExpressions;
 using D = System.Collections.Generic.Dictionary<string,object>;
 
 class Astra {
-    const string Label="Ad Astra · 孤星 1.1.4";
+    const string Label="Isolated Star · 孤星 1.2.1";
     const string Guard="window===top && location.protocol==='app:' && location.host==='-'";
     const string Key="window[Symbol.for('ad-astra.private-launcher.v1')]";
     static readonly JavaScriptSerializer json=new JavaScriptSerializer();
     static readonly BlockingCollection<string> replies=new BlockingCollection<string>(32);
     static AnonymousPipeServerStream fromApp, toApp;
     static Process app;
-    static NotifyIcon icon;
+
     static string bundle,session,target,profile,report;
     static int serial;
-    static volatile bool paused,showSettings,finished;
+
     static string config;
     static DateTime checkedWrite;
     static long checkedLength;
@@ -66,30 +66,33 @@ class Astra {
     }
     static bool test;
     static void Log(string s) { if(test)File.AppendAllText(report,s+Environment.NewLine); }
-    static string Lookup(){
-        var ps=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
-            "-NoProfile -NonInteractive -Command \"(Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1).InstallLocation\"");
-        ps.UseShellExecute=false;ps.CreateNoWindow=true;ps.RedirectStandardOutput=true;
-        using(var p=Process.Start(ps)){
-            if(!p.WaitForExit(15000))throw new Exception("查询 Windows 应用包超时。");
-            string dir=p.StandardOutput.ReadToEnd().Trim();
-            if(!Path.IsPathRooted(dir)||!Regex.IsMatch(Path.GetFileName(dir),@"^OpenAI\.Codex_[0-9.]+_(x64|arm64)__2p2nqsd0c76g0$",RegexOptions.IgnoreCase))
-                throw new Exception("无法定位此账户安装的官方 Codex 应用包。");
-            string exe=Path.Combine(dir,"app","ChatGPT.exe");
-            if(!File.Exists(exe)||!File.Exists(Path.Combine(dir,"app","resources","owl-app.ini")))
-                throw new Exception("此版本的 Codex 运行时尚未适配。");
-            return exe;
-        }
-    }
-    static bool Running(string exe){
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd,int cmd);
+
+    // Reuse an open window, including when the user has started Codex directly.
+    static bool Running(bool activate){
+        bool found=false;
+        int sessionId=Process.GetCurrentProcess().SessionId;
         foreach(var proc in Process.GetProcessesByName("ChatGPT")){
             using(proc)try{
-                if(proc.SessionId==Process.GetCurrentProcess().SessionId &&
-                  (String.Equals(proc.MainModule.FileName,exe,StringComparison.OrdinalIgnoreCase)||
-                  proc.MainModule.FileName.IndexOf(@"\OpenAI.Codex_",StringComparison.OrdinalIgnoreCase)>=0))return true;
-            }catch{}
+                if(proc.SessionId!=sessionId ||
+                   proc.MainModule.FileName.IndexOf(@"\OpenAI.Codex_",StringComparison.OrdinalIgnoreCase)<0)continue;
+                found=true;
+                if(!activate)return true;
+                var hwnd=proc.MainWindowHandle;
+                if(hwnd==IntPtr.Zero)continue;
+                if(IsIconic(hwnd))ShowWindowAsync(hwnd,9);
+                SetForegroundWindow(hwnd);
+                return true;
+            }catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
         }
-        return false;
+        if(found && activate){
+            // The official app may have no visible window while minimized to its tray.
+            Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),
+                          @"shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App");
+        }
+        return found;
     }
     static void Launch(string exe){
         toApp=new AnonymousPipeServerStream(PipeDirection.Out,HandleInheritability.Inheritable);
@@ -167,21 +170,15 @@ class Astra {
         }
         return false;
     }
-    static void Notice(string s){
-        if(test){Log(s);return;}
-        icon.Text=Label+" · "+s;
-        icon.ShowBalloonTip(3000,Label,s,ToolTipIcon.Info);
-    }
     static string ApplySwitch(string status){
         bool active=PluginEnabled();
-        if(!active || paused){
+        if(!active){
             if(status!="absent")Eval("("+Guard+") && "+Key+"?.dispose()");
-            return readError?"unavailable":active?"paused":"off";
+            return readError?"unavailable":"off";
         }
         return status=="absent"?Eval(bundle):status;
     }
     static void Run(){
-        string last="";
         int tries=0;
         while(!app.HasExited){
             if(session==null&&!Attach()){
@@ -195,20 +192,6 @@ class Astra {
                 session=null;Thread.Sleep(1200);continue;
             }
             status=ApplySwitch(status);
-            if(showSettings && status=="off"){showSettings=false;Notice("请在设置 → 插件中启用孤星主题");}
-            if(showSettings && (status=="ready"||status=="waiting")){
-                showSettings=false;Eval("("+Guard+") && "+Key+"?.settings()");
-            }
-            if(status!=last){
-                if(status=="ready")Notice("已启用，Ctrl+Alt+J 打开设置");
-                else if(status=="waiting")Notice("样式已加载，等待工作区");
-                else if(status=="off")Notice("插件已停用，已恢复原界面");
-                else if(status=="unavailable")Notice("无法读取插件配置，已恢复原界面");
-                else if(status=="paused")Notice("已临时暂停，请在托盘取消暂停");
-                else if(status=="conflict")Notice("已有同名主题，请勿重复加载");
-                else Notice("未能应用主题");
-                last=status;
-            }
             if(test){
                 Log("state="+status);
                 string nativeLight=Eval("matchMedia('(prefers-color-scheme: light)').matches");
@@ -226,7 +209,7 @@ class Astra {
                 status=ApplySwitch("absent");
                 if(status!="waiting"&&status!="ready")throw new Exception("重新启用失败");
                 Log("switch on/off/on=PASS");
-                string result=Eval("(()=>{"+ 
+                string result=Eval("(()=>{"+
                     "const a=document.querySelector('dialog.aa-panel');if(!a)return 'no-panel';"+
                     Key+".settings();if(!a.open)return 'no-dialog';"+
                     "const colors=new Set();for(const b of a.querySelectorAll('[data-phase]')){b.click();if(document.documentElement.dataset.adAstra!==b.dataset.phase)return 'bad-phase';colors.add(getComputedStyle(a).backgroundColor)}if(colors.size!==3)return 'bad-background';"+
@@ -240,13 +223,12 @@ class Astra {
             }
             Thread.Sleep(800);
         }
-        if(last=="")throw new Exception("客户端已退出或已在运行，主题未连接。");
     }
     static void Work(){
         try{Run();}
         catch(Exception e){
-            if(test)Log("ERROR "+e.Message);
-            else if(!app.HasExited||session==null)MessageBox.Show(e.Message,Label);
+            if(test){Log("ERROR "+e.Message);Environment.ExitCode=1;}
+            else if(!app.HasExited)MessageBox.Show(e.Message,Label);
         } finally {
             if(test && app!=null && !app.HasExited && Directory.Exists(Path.Combine(profile,"web"))){
                 try{Call("Browser.close",new {},false);}catch{}
@@ -254,42 +236,28 @@ class Astra {
             }
             if(toApp!=null)toApp.Dispose();
             if(fromApp!=null)fromApp.Dispose();
-            finished=true;
         }
     }
     [STAThread] static void Main(string[] args){
         test=args.Length==1&&args[0]=="--isolated-test";
-        if(test)report=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"isolated-test.txt");
+        if(test){report=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"isolated-test.txt");File.WriteAllText(report,"");}
         var home=Environment.GetEnvironmentVariable("CODEX_HOME");
         if(String.IsNullOrWhiteSpace(home))home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".codex");
         config=Path.Combine(home,"config.toml");
         if(args.Length==1 && args[0]=="--check-plugin"){Environment.ExitCode=PluginEnabled()?0:readError?3:2;return;}
         using(var mutex=new Mutex(true,test?@"Local\AstraIsolatedCheck":@"Local\AstraCodexLauncher11",out created)){
-            if(!created){if(!test)MessageBox.Show("启动器已在运行，请查看系统托盘。",Label);return;}
             try{
+                if(!created){if(!test)Running(true);return;}
+                if(!test && Running(true))return;
                 using(var sr=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("theme.js")))bundle=sr.ReadToEnd();
-                string exe=Lookup();
-                if(test)Log("Active instance protection="+Running(exe));
-                while(!test&&Running(exe)){
-                    if(MessageBox.Show("请保存工作，完全退出 Codex（含系统托盘），再点“重试”。\n启动器不会自动关闭你的窗口。",Label,MessageBoxButtons.RetryCancel,MessageBoxIcon.Information)!=DialogResult.Retry)return;
-                }
+                string exe=CodexApp.Lookup();
+                if(test)Log("Active instance protection="+Running(false));
                 Launch(exe);
-                if(test){Work();return;}
-                Application.EnableVisualStyles();
-                var menu=new ContextMenuStrip();
-                var toggle=new ToolStripMenuItem("临时暂停本次主题"){Checked=false,CheckOnClick=true};
-                menu.Items.Add("主题设置",null,delegate{toggle.Checked=false;showSettings=true;});
-                toggle.CheckedChanged+=delegate{paused=toggle.Checked;};
-                menu.Items.Add(toggle);
-                menu.Items.Add("开关与退出说明",null,delegate{MessageBox.Show("请在 Codex 的设置 → 插件里控制孤星主题。完全退出 Codex 后，启动器会自动结束。",Label);});
-                icon=new NotifyIcon{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath),Text=Label,ContextMenuStrip=menu,Visible=true};
-                icon.DoubleClick+=delegate{toggle.Checked=false;showSettings=true;};
-                var clock=new System.Windows.Forms.Timer{Interval=500};
-                clock.Tick+=delegate{if(finished)Application.ExitThread();};clock.Start();
-                new Thread(Work){IsBackground=true}.Start();
-                Application.Run();
-            } catch(Exception e){if(test)Log("ERROR "+e.Message);else MessageBox.Show(e.Message,Label);}
-            finally{if(icon!=null)icon.Dispose();}
+                Work();
+            }catch(Exception e){
+                if(test){Log("ERROR "+e.Message);Environment.ExitCode=1;}
+                else MessageBox.Show(e.Message,Label,MessageBoxButtons.OK,MessageBoxIcon.Error);
+            }
         }
     }
     static bool created;

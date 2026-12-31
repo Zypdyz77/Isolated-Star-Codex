@@ -33,7 +33,7 @@
         get(k,d){try{return JSON.parse(localStorage.getItem(storageKey))??d;}catch{return d;}},
         set(k,v){localStorage.setItem(storageKey,JSON.stringify(v));}
       },
-      toast(message){console.warn('[Ad Astra]',message);},
+      toast(message){console.warn('[Isolated Star]',message);},
       effect(fn){const stop=fn();if(typeof stop==='function')cleanup.push(stop);},
       registerSlot({slot,render}){
         const host=document.createElement('div');

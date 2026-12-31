@@ -118,7 +118,7 @@
         const original=sample.querySelector('svg[data-no-autosize]'),mark=original.parentElement;
         const trigger=original.closest('button');
         if(getComputedStyle(original).display!=='none'||!getComputedStyle(mark).backgroundImage.includes('svg')||
-           !getComputedStyle(mark,'::before').content.includes('AD ASTRA')||
+           !getComputedStyle(mark,'::before').content.includes('Isolated Star')||
            trigger.getBoundingClientRect().right>trigger.nextElementSibling.getBoundingClientRect().left||
            sample.querySelector('.aa-side'))throw Error('wordmark '+button.dataset.phase);
         for(const row of sample.querySelectorAll('[data-app-action-sidebar-thread-row]')){

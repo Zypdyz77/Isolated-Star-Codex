@@ -11,7 +11,7 @@ ${astraBrand} {
 }
 ${astraBrand} > .sr-only + svg {display:none!important}
 ${astraBrand}::before {
-  content:"AD ASTRA";font:700 12px/15px var(--aa-mono);letter-spacing:.12em;
+  content:"Isolated Star";font:700 12px/15px var(--aa-mono);letter-spacing:.06em;text-transform:none;
 }
 ${astraBrand}::after {
   content:"RHINE LAB / " var(--aa-phase);font:9px/12px var(--aa-mono);
@@ -19,8 +19,12 @@ ${astraBrand}::after {
 }
 @container navigation-header (width < 222px) {
   ${astraBrand} {padding-inline-start:29px;background-size:24px 24px}
-  ${astraBrand}::before {font-size:11px;letter-spacing:.08em}
+  ${astraBrand}::before {font-size:11px;letter-spacing:.025em}
   ${astraBrand}::after {display:none}
+}
+@container navigation-header (192px <= width < 204px) {
+  ${astraBrand} {padding-inline-start:25px;background-size:20px 20px}
+  ${astraBrand}::before {font-size:10px;letter-spacing:0}
 }
 @container navigation-header (width < 192px) {
   ${astraBrand} {padding-inline-start:24px}
@@ -106,54 +110,5 @@ function astraUsage(){
     clearInterval(timer);
     observer.disconnect();
     footer?.removeAttribute('data-aa-usage');
-  };
-}
-
-// 点击字标时使用刚刚打开的原生菜单；箭头、键盘和不可用的选项交回客户端。
-function astraModeSwitch() {
-  let press,frame;
-  function cancel(){
-    press=null;
-    cancelAnimationFrame(frame);
-  }
-  function down(e){
-    cancel();
-    if(!e.isTrusted||!e.isPrimary||e.button!==0||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
-    const button=e.target.closest?.(astraModeButton);
-    if(!button||button.matches(':disabled,[aria-disabled=true],[aria-expanded=true]'))return;
-    const mark=button.querySelector(astraWordmark);
-    if(!mark)return;
-    const rect=mark.getBoundingClientRect();
-    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
-    const mode=mark.querySelector('.sr-only').textContent.trim();
-    if(/^(Codex|ChatGPT(?: Work)?)$/.test(mode))press={button,mode,id:e.pointerId,x:e.clientX,y:e.clientY};
-  }
-  function up(e){
-    const start=press;
-    cancel();
-    if(!start||!e.isTrusted||e.pointerId!==start.id||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)return;
-    const {button,mode}=start;
-    frame=requestAnimationFrame(()=>{
-      if(!button.isConnected||button.getAttribute('aria-expanded')!=='true')return;
-      const menuId=button.getAttribute('aria-controls');
-      if(!menuId)return;
-      const menu=document.getElementById(menuId);
-      if(!menu?.matches('[role=menu]')||!menu.getClientRects().length)return;
-      const items=[...menu.querySelectorAll('[role=menuitem]')];
-      if(items.length!==2)return;
-      const named=name=>items.find(item=>item.innerText.trim().split('\n')[0].trim()===name);
-      const codex=named('Codex'),gpt=named('ChatGPT')||named('ChatGPT Work');
-      if(!codex||!gpt)return;
-      const target=mode==='Codex'?gpt:codex;
-      if(!target.matches(':disabled,[aria-disabled=true],[data-disabled]')&&target.getClientRects().length)target.click();
-    });
-  }
-  const events={pointerdown:down,pointerup:up,pointercancel:cancel,keydown:cancel};
-  window.addEventListener('blur',cancel);
-  for(const [type,handler] of Object.entries(events))window.addEventListener(type,handler,true);
-  return ()=>{
-    cancel();
-    window.removeEventListener('blur',cancel);
-    for(const [type,handler] of Object.entries(events))window.removeEventListener(type,handler,true);
   };
 }

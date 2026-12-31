@@ -5,3 +5,5 @@
 *.zip
 Thumbs.db
 .DS_Store
+/launcher/Setup-test.exe
+/launcher/Ad-Astra-Host.exe
