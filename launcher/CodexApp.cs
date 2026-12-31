@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.5.0")]
 [assembly: AssemblyProduct("Isolated Star · 孤星")]
 
 static class CodexApp {

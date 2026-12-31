@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using D = System.Collections.Generic.Dictionary<string,object>;
 
 class Astra {
-    const string Label="Isolated Star · 孤星 1.2.1";
+    const string Label="Isolated Star · 孤星 1.2.5";
     const string Guard="window===top && location.protocol==='app:' && location.host==='-'";
     const string Key="window[Symbol.for('ad-astra.private-launcher.v1')]";
     static readonly JavaScriptSerializer json=new JavaScriptSerializer();
@@ -203,18 +203,74 @@ class Astra {
                     Log("contrast="+contrast);
                     if(!contrast.StartsWith("PASS"))throw new Exception("对比度检查失败");
                 }
+                Log("reducedMotion="+Eval("matchMedia('(prefers-reduced-motion: reduce)').matches"));
+                Log("visibility="+Eval("document.visibilityState"));
+                string addOrbit=Eval(@"(()=>{
+                    const view=document.createElement('main');
+                    view.id='astra-test-pane';
+                    view.setAttribute('data-app-shell-main-surface','');
+                    view.style.cssText='position:fixed;top:0;left:0;width:960px;height:640px;pointer-events:none';
+                    document.body.append(view);
+                    document.querySelector('dialog.aa-panel [data-phase=monochrome]').click();
+                    return !!view.querySelector('canvas.aa-orbit');
+                })()");
+                string readFrame=@"(()=>{
+                    const c=document.querySelector('#astra-test-pane canvas.aa-orbit');
+                    if(!c)return 'missing';
+                    const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+                    // 以主星的高不透明度核心定位，避免仅凭扫描线移动判定成功。
+                    let count=0,x=0,y=0;
+                    for(let i=3;i<pixels.length;i+=4)if(pixels[i]>98){
+                        const p=i>>2;
+                        x+=p%c.width;y+=Math.floor(p/c.width);count++;
+                    }
+                    return count ? Math.round(x/count)+','+Math.round(y/count) : 'missing';
+                })()";
+                Thread.Sleep(300);
+                string firstFrame=Eval(readFrame);
+                Thread.Sleep(750);
+                string secondFrame=Eval(readFrame);
+                Log("canvas="+addOrbit+" satelliteA="+firstFrame+" satelliteB="+secondFrame);
+                if(addOrbit!="True"||!Regex.IsMatch(firstFrame,@"^\d+,\d+$")||
+                   !Regex.IsMatch(secondFrame,@"^\d+,\d+$")||firstFrame==secondFrame)
+                    throw new Exception("星轨卫星未移动");
+                Eval("document.querySelector('dialog.aa-panel [data-playback=still]').click()");
+                string still=Eval(readFrame);
+                Thread.Sleep(350);
+                if(!Regex.IsMatch(still,@"^\d+,\d+$") || still!=Eval(readFrame))
+                    throw new Exception("星轨未暂停");
+                Log("orbit playback and pause=PASS");
+                Eval("document.querySelector('dialog.aa-panel [data-reset]').click()");
+                Eval("document.querySelector('#astra-test-pane')?.remove()");
                 TestSwitch(false);
                 if(ApplySwitch(status)!="off"||Eval("!document.querySelector('[data-astra-slot],#codex-plus-ext-ad-astra-codex,dialog.aa-panel')&&!document.documentElement.hasAttribute('data-ad-astra')")!="True")throw new Exception("停用清理失败");
                 TestSwitch(true);
                 status=ApplySwitch("absent");
                 if(status!="waiting"&&status!="ready")throw new Exception("重新启用失败");
                 Log("switch on/off/on=PASS");
+                // Exercise the actual modal and Chromium top layer, even when Windows reduces motion.
+                Eval(Key+@".settings();document.querySelector('dialog [data-phase-motion=on]').click();
+                    document.querySelector('dialog [data-phase=rhine]').click()");
+                string wave="pending";
+                for(int attempt=0;attempt<40 && wave=="pending";attempt++){
+                    Thread.Sleep(30);
+                    wave=Eval(@"(()=>{
+                        const w=document.getElementById('aa-phase-wave');
+                        if(!w)return 'pending';
+                        return w.matches(':popover-open') && getComputedStyle(w).pointerEvents==='none' &&
+                          w.querySelector('.aa-pw-reticle')?.getAnimations().some(a=>a.playState==='running') ?
+                          'PASS':'FAIL';
+                    })()");
+                }
+                Log("phase wave="+wave);
+                if(wave!="PASS")throw new Exception("主题切换动画未播放");
+                Eval("document.querySelector('dialog [data-reset]').click()");
                 string result=Eval("(()=>{"+
                     "const a=document.querySelector('dialog.aa-panel');if(!a)return 'no-panel';"+
                     Key+".settings();if(!a.open)return 'no-dialog';"+
                     "const colors=new Set();for(const b of a.querySelectorAll('[data-phase]')){b.click();if(document.documentElement.dataset.adAstra!==b.dataset.phase)return 'bad-phase';colors.add(getComputedStyle(a).backgroundColor)}if(colors.size!==3)return 'bad-background';"+
                     "const count=a.querySelectorAll('[data-phase]').length;"+
-                    Key+".dispose();return count===3&&!document.querySelector('dialog.aa-panel,[data-aa-usage]')&&!document.documentElement.hasAttribute('data-ad-astra')?'PASS':'FAIL'})()");
+                    Key+".dispose();return count===3&&!document.querySelector('dialog.aa-panel,[data-aa-usage],#aa-phase-wave')&&!document.documentElement.hasAttribute('data-ad-astra')?'PASS':'FAIL'})()");
                 Log("three themes and cleanup="+result);
                 if(result!="PASS")throw new Exception("隔离实测未通过");
                 Log("remount="+Eval(bundle));

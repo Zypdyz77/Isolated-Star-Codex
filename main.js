@@ -1,6 +1,6 @@
 // The Codex++ loader concatenates renderer files in manifest order.
 const astraDefaults = {
-  phase:'lunar', strength:55, grid:true, orbit:true, motion:true, hud:true
+  phase:'lunar', phaseMotion:'off', strength:55, grid:true, orbit:true, orbitMotion:'play', parallax:false, motion:true, hud:true
 };
 function astraRead(saved) {
   const state = {...astraDefaults};
@@ -8,6 +8,8 @@ function astraRead(saved) {
     const value = saved?.[key];
     if (typeof value !== typeof state[key]) continue;
     if (key==='phase' && !astraPhases.some(p=>p.id===value)) continue;
+    if (key==='phaseMotion' && !['on','system','off'].includes(value)) continue;
+    if (key==='orbitMotion' && !['play','system','still'].includes(value)) continue;
     if (key==='strength' && (!Number.isInteger(value)||value<0||value>100)) continue;
     state[key]=value;
   }
@@ -42,21 +44,31 @@ window.codexPlus.extension(ctx=>{
       panels.clear();widgets.clear();
     };
   });
+  const orbit = astraOrbit(node);
+  ctx.effect(()=>orbit.stop);
+  const phaseWave=astraPhaseWave(node);
+  ctx.effect(()=>phaseWave.stop);
   function apply(){
     phase=astraPhases.find(p=>p.id===state.phase);
     const vars=Object.entries(phase.colors).map(([key,v])=>'--aa-'+key+':'+v+';').join('');
-    const field=astraField(phase,state.strength,state.orbit,state.grid);
-    const home=state.hud===state.orbit?'var(--aa-field)':astraField(phase,state.strength,state.orbit,state.grid,state.hud);
+    const field=astraField(phase,state.strength,state.grid,state.orbit);
+    const home=state.hud===state.orbit?'var(--aa-field)':astraField(phase,state.strength,state.grid,state.hud);
     const icon=encodeURIComponent(logo.replaceAll('currentColor',phase.colors.accent));
     style.textContent=`html[data-ad-astra]{${vars}--aa-mode:${phase.polarity};--aa-field:${field};
-      --aa-home-field:${home};--aa-emblem:url("data:image/svg+xml,${icon}");--aa-phase:"${phase.code.slice(0,5)}";}`+astraCSS+astraSidebarCSS;
+      --aa-home-field:${home};--aa-emblem:url("data:image/svg+xml,${icon}");--aa-phase:"${phase.code.slice(0,5)}";}`+astraCSS+astraSidebarCSS+astraPhaseCSS;
     root.setAttribute('data-ad-astra',phase.id);
+    orbit.update(state,phase);
     widgets.forEach(draw=>draw());
     panels.forEach(sync=>sync());
   }
   function save(patch){
+    const before=state.phase;
     state=astraRead({...state,...patch});
-    apply();
+    if(before!==state.phase) phaseWave.play(state.phase,state.phaseMotion,apply);
+    else {
+      phaseWave.stop();
+      apply();
+    }
     try {ctx.storage.set('preferences',state);}
     catch {ctx.toast('当前窗口已应用，偏好保存失败。',{type:'error'});}
   }
@@ -73,12 +85,34 @@ window.codexPlus.extension(ctx=>{
       ${modal?'<button type="button" data-close aria-label="关闭">✕</button>':''}</div>
       <div class="aa-options">${cards}</div>
       <p class="aa-micro" aria-live="polite" data-status></p>
+      <div class="aa-row aa-playback">主题切换动画
+        <div role="group" aria-label="主题切换动画">
+          <button type="button" data-phase-motion="on">开启</button>
+          <button type="button" data-phase-motion="system">跟随系统</button>
+          <button type="button" data-phase-motion="off">关闭</button>
+        </div>
+      </div>
       <label class="aa-row">背景图层不透明度<input name="strength" type="range" min="0" max="100" step="1"><output></output></label>
-      ${toggle('grid','测绘网格')}${toggle('orbit','星轨与刻度')}${toggle('hud','首页仪表')}${toggle('motion','指示灯呼吸效果')}
-      <footer class="aa-row"><span class="aa-micro">LONE TRAIL　 /　 1.2.1</span><button type="button" data-reset>恢复默认</button></footer>
+      ${toggle('grid','测绘网格')}${toggle('orbit','星轨与刻度')}
+      <div class="aa-row aa-playback">星轨动画
+        <div role="group" aria-label="星轨动画">
+          <button type="button" data-playback="play">播放</button>
+          <button type="button" data-playback="system">跟随系统</button>
+          <button type="button" data-playback="still">静止</button>
+        </div>
+      </div>
+      ${toggle('parallax','鼠标视差')}${toggle('hud','首页仪表')}${toggle('motion','指示灯呼吸效果')}
+      <footer class="aa-row"><span class="aa-micro">LONE TRAIL　 /　 1.2.5</span><button type="button" data-reset>恢复默认</button></footer>
     </div>`;
     const sync=()=>{
       for(const button of box.querySelectorAll('[data-phase]')) button.setAttribute('aria-pressed',String(phase.id===button.dataset.phase));
+      for(const button of box.querySelectorAll('[data-phase-motion]')){
+        button.setAttribute('aria-pressed',String(state.phaseMotion===button.dataset.phaseMotion));
+      }
+      for(const button of box.querySelectorAll('[data-playback]')){
+        button.setAttribute('aria-pressed',String(state.orbitMotion===button.dataset.playback));
+        button.disabled=!state.orbit || state.strength===0;
+      }
       for(const el of box.querySelectorAll('[name]')){
         if(el.type==='checkbox') el.checked=state[el.name];
         else if(el.value!==String(state[el.name])) el.value=state[el.name];
@@ -89,7 +123,9 @@ window.codexPlus.extension(ctx=>{
     const click=e=>{
       const button=e.target.closest('button');
       if(!button)return;
-      if(button.dataset.phase) save({phase:button.dataset.phase});
+      if(button.dataset.playback) save({orbitMotion:button.dataset.playback});
+      if(button.dataset.phaseMotion) save({phaseMotion:button.dataset.phaseMotion});
+      if(button.dataset.phase && button.dataset.phase!==state.phase) save({phase:button.dataset.phase});
       if(button.hasAttribute('data-reset'))save(astraDefaults);
       if(button.hasAttribute('data-close'))dialog.close();
     };
@@ -106,7 +142,6 @@ window.codexPlus.extension(ctx=>{
     };
   }
   apply();
-  ctx.effect(astraComposerField);
   ctx.effect(astraUsage);
   ctx.effect(()=>controls(dialog,true));
   if(typeof ctx.registerSettingsPanel==='function')ctx.registerSettingsPanel({render({container}){

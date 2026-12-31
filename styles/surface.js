@@ -15,6 +15,9 @@ const astraRoles = {
   sideBorder: 'app-color-border-heavy color-border-strong color-token-border-heavy color-token-input-border',
   lineSoft: 'app-color-border-light color-border-subtle color-token-border-light',
   accent: 'codex-base-accent codex-theme-accent-color app-color-border-focus',
+  // 原生“续订”星标继承文字颜色。悬停、键盘焦点和展开状态共用浅色底。
+  accentStrong: 'color-text-header-upgrade',
+  accentSoft: 'color-background-header-upgrade-hover',
   sideHover: 'app-color-background-button-secondary-hover color-token-list-hover-background color-background-secondary-ghost-hover color-background-activity-hover'
 };
 const astraTokens = Object.entries(astraRoles).map(([role,names]) =>
@@ -86,6 +89,26 @@ html[data-ad-astra] :is(main[data-app-shell-main-surface],.thread-scroll-contain
 }
 html[data-ad-astra] main[data-app-shell-main-surface]:has(.thread-scroll-container) {
   background-image:none!important;
+}
+/* 画布固定在各自窗格内，负层级位于背景和原生内容之间，不参与排版和点击。 */
+html[data-ad-astra] :is(main[data-app-shell-main-surface],.thread-scroll-container):has(> canvas.aa-orbit) {
+  isolation:isolate;
+  anchor-name:--aa-pane;
+  anchor-scope:--aa-pane;
+}
+html[data-ad-astra] canvas:is(.aa-orbit,.aa-orbit-crop) {
+  z-index:-1;pointer-events:none;user-select:none;
+  display:block;box-sizing:border-box;max-width:none;max-height:none;
+}
+html[data-ad-astra] canvas.aa-orbit {
+  position:fixed;position-anchor:--aa-pane;
+  top:anchor(top,0px);left:anchor(left,0px);
+  width:anchor-size(width,100%);height:anchor-size(height,100%);
+}
+html[data-ad-astra] [data-composer-surface-variant]:has(> canvas.aa-orbit-crop) {isolation:isolate}
+html[data-ad-astra] [data-composer-surface-variant]:has(> canvas.aa-crop-static) {position:relative}
+html[data-ad-astra] canvas.aa-orbit-crop {
+  position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;
 }
 /* Windows 浅色原生标题栏的符号固定为 #1f1f1f。只对齐主菜单，不影响下拉项。 */
 html[data-ad-astra] [data-app-shell-application-menu-bar] [role=menubar] > [role=menuitem]:not([aria-disabled=true],[data-state=open]) {
@@ -243,7 +266,11 @@ dialog.aa-panel::backdrop {background:#10151d55;backdrop-filter:blur(3px)}
 .aa-options small {display:block;font:10px var(--aa-mono);letter-spacing:.04em;margin-bottom:5px}
 .aa-options b {display:block;font-weight:700}
 .aa-options i {display:block;height:4px;margin-top:11px;background:var(--sw-bar)}
-.aa-panel label.aa-row {min-height:38px;padding:8px 0;border-top:1px solid var(--aa-line)}
+.aa-panel .aa-playback [role=group] {display:flex;gap:4px}
+.aa-panel .aa-playback button {padding:5px 9px;font-size:12px;white-space:nowrap}
+.aa-panel .aa-playback button[aria-pressed=true] {color:var(--aa-accentStrong);background:var(--aa-accentSoft);border-color:var(--aa-accent)}
+.aa-panel .aa-playback button:disabled {opacity:.55;cursor:default}
+.aa-panel :is(label.aa-row,.aa-playback) {min-height:38px;padding:8px 0;border-top:1px solid var(--aa-line)}
 .aa-panel [data-status] {margin:0 0 10px;color:var(--aa-ink2)}
 .aa-panel [data-close] {width:30px;height:30px;padding:0}
 /* 客户端会将 input 的 appearance 重置为 none。仅在控制台内恢复系统控件。 */

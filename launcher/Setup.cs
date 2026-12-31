@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
 class Setup {
-    const string Title="Isolated Star · 孤星 1.2.1";
+    const string Title="Isolated Star · 孤星 1.2.5";
     const string Plugin="ad-astra@astra-local";
     const string Host="Ad-Astra-Host.exe";
     static readonly JavaScriptSerializer Json=new JavaScriptSerializer();

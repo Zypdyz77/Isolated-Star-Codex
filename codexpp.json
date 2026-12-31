@@ -1,8 +1,8 @@
 {
   "id": "ad-astra-codex",
   "name": "Isolated Star · 孤星",
-  "version": "1.2.1",
-  "description": "三套浅色配色、透明对话、星轨与网格。通过标题栏的相位按钮打开控制台。",
+  "version": "1.2.5",
+  "description": "三套浅色配色、透明对话、动态星轨与网格。通过标题栏的相位按钮打开控制台。",
   "icon": "assets/icon.svg",
   "engines": {
     "codexpp": 1
@@ -11,6 +11,7 @@
     "themes/phases.js",
     "styles/surface.js",
     "styles/orbit.js",
+    "styles/phase-wave.js",
     "sidebar.js",
     "main.js"
   ],

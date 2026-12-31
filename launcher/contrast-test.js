@@ -28,6 +28,11 @@
       <div data-sidebar-profile><span style="color:var(--app-color-text-foreground-tertiary)" data-check="profile">账户</span></div>
     </div></div>
     <div data-app-shell-header-toolbar><span style="color:var(--color-text)" data-check="title">标题</span>
+      <div style="background:var(--aa-elev)">
+        <button type="button" data-check="renew" class="bg-transparent text-text-header-upgrade data-[state=open]:bg-background-header-upgrade-hover">
+          <svg aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M10 1 12 8 19 10 12 12 10 19 8 12 1 10 8 8Z"/></svg>续订
+        </button>
+      </div>
       <div class="aa-unit"><button class="aa-switch"><i class="aa-dot"></i><span data-check="badge">RL</span></button></div>
     </div>
     <main data-app-shell-main-surface>
@@ -79,22 +84,25 @@
   try{
     const panel=document.querySelector('dialog.aa-panel');
     panel.showModal();
+    if(!panel.querySelector('[data-phase-motion=off][aria-pressed=true]')||
+       panel.querySelectorAll('[data-phase-motion]').length!==3)throw Error('phase motion controls');
     const toggles=panel.querySelectorAll('input[type=checkbox]');
     const slider=panel.querySelector('input[type=range]');
-    if(toggles.length!==4||panel.querySelector('select,[type=time],[name=auto]'))throw Error('unexpected panel controls');
+    if(toggles.length!==5||!panel.querySelector('[name=parallax]')||panel.querySelector('select,[type=time],[name=auto]'))throw Error('unexpected panel controls');
     if(document.querySelector('.aa-home,[data-astra-slot="home.above"]'))throw Error('home banner');
     if(getComputedStyle(slider).appearance!=='auto'||slider.offsetWidth<110)throw Error('range track');
     for(const t of toggles){
-      if(getComputedStyle(t).appearance!=='auto'||t.offsetWidth!==16||t.offsetHeight!==16||!t.checked)throw Error('checkbox '+t.name);
+      const initial=t.name!=='parallax';
+      if(getComputedStyle(t).appearance!=='auto'||t.offsetWidth!==16||t.offsetHeight!==16||t.checked!==initial)throw Error('checkbox '+t.name);
       t.click();
-      if(t.checked)throw Error('toggle '+t.name);
+      if(t.checked===initial)throw Error('toggle '+t.name);
       t.click();
     }
     slider.value=67;
     slider.dispatchEvent(new Event('input',{bubbles:true}));
     if(panel.querySelector('output').textContent!=='67%')throw Error('slider value');
     panel.querySelector('[data-reset]').click();
-    if(slider.value!=='55'||[...toggles].some(t=>!t.checked))throw Error('control reset');
+    if(slider.value!=='55'||[...toggles].some(t=>t.checked!==(t.name!=='parallax')))throw Error('control reset');
     panel.close();
     for(const mode of ['light','dark']){
       sample.dataset.theme=mode;
@@ -109,12 +117,26 @@
         const skin=getComputedStyle(badge);
         if(skin.backgroundColor!==getComputedStyle(sample.querySelector('[data-app-shell-header-toolbar]')).backgroundColor||
            skin.borderBottomColor!==getComputedStyle(badge.querySelector('.aa-dot')).backgroundColor)throw Error('badge '+button.dataset.phase);
+        const renew=sample.querySelector('[data-check=renew]');
+        if(getComputedStyle(renew).color!==skin.color||getComputedStyle(renew.querySelector('path')).fill!==skin.color)
+          throw Error('renew label or icon '+button.dataset.phase);
+        renew.dataset.state='open';
+        if(getComputedStyle(renew).backgroundColor!==getComputedStyle(renew).getPropertyValue('--aa-accentSoft').trim())
+          throw Error('renew interactive background '+button.dataset.phase);
+        delete renew.dataset.state;
         const viewport=sample.querySelector('.thread-scroll-container'),field=getComputedStyle(viewport);
         if(field.backgroundAttachment!=='scroll'||field.backgroundPosition!=='50% 50%'||
            field.backgroundSize!=='100% 100%'||!field.backgroundImage.includes('svg')||
            getComputedStyle(viewport.parentElement).backgroundImage!=='none')throw Error('thread center '+button.dataset.phase);
         const overlay=viewport.querySelector('[data-composer-surface-variant]');
         if(getComputedStyle(overlay).backgroundImage!==field.backgroundImage)throw Error('composer field '+button.dataset.phase);
+        const plate=viewport.querySelector(':scope > canvas.aa-orbit');
+        const view=viewport.getBoundingClientRect(),bounds=plate?.getBoundingClientRect();
+        if(!plate||!overlay.querySelector('canvas.aa-orbit-crop')||getComputedStyle(plate).pointerEvents!=='none'||
+           ['x','y','width','height'].some(key=>Math.abs(bounds[key]-view[key])>=1))
+          throw Error('orbit placement '+button.dataset.phase);
+        const rgba=plate.getContext('2d').getImageData(0,0,plate.width,plate.height).data;
+        if(!rgba.some((value,i)=>i%4===3&&value>75))throw Error('empty orbit '+button.dataset.phase);
         const original=sample.querySelector('svg[data-no-autosize]'),mark=original.parentElement;
         const trigger=original.closest('button');
         if(getComputedStyle(original).display!=='none'||!getComputedStyle(mark).backgroundImage.includes('svg')||
@@ -138,7 +160,9 @@
         }
       }
     }
-    return (count===180&&min>=4.5?'PASS':'FAIL')+' '+count+' min='+min.toFixed(2)+' '+weak;
+    // Leave the next fixture on the default card so selecting monochrome is a real change.
+    panel.querySelector('[data-reset]').click();
+    return (count===186&&min>=4.5?'PASS':'FAIL')+' '+count+' min='+min.toFixed(2)+' '+weak;
   } catch(e){return String(e);}
   finally{sample.remove();}
 })()
