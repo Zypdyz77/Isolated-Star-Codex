@@ -2,7 +2,7 @@
 
 为 Windows 版 Codex 桌面应用制作的非官方主题。三套浅色配色共用一张随对话窗格居中的星轨图，消息和输入区透出背景，代码与变更明细保留衬底。
 
-**[下载 Windows x64 安装程序](https://github.com/Zypdyz77/Ad-Astra-Codex/releases/download/v1.2.1/Ad-Astra-Setup.exe)** · [完整 ZIP（含离线预览）](https://github.com/Zypdyz77/Ad-Astra-Codex/releases/download/v1.2.1/Ad-Astra-Codex-v1.2.1-windows-x64.zip) · [SHA-256 校验](https://github.com/Zypdyz77/Ad-Astra-Codex/releases/download/v1.2.1/SHA256SUMS.txt) · [历史版本](https://github.com/Zypdyz77/Ad-Astra-Codex/releases) · [首次安装](#首次安装) · [日常使用](#日常使用) · [常见问题](#常见问题) · [卸载](#更新与卸载)
+**[下载 Windows x64 安装程序](https://github.com/Zypdyz77/Isolated-Star-Codex/releases/download/v1.2.1/Isolated-Star-Setup.exe)** · [完整 ZIP（含离线预览）](https://github.com/Zypdyz77/Isolated-Star-Codex/releases/download/v1.2.1/Isolated-Star-Codex-v1.2.1-windows-x64.zip) · [SHA-256 校验](https://github.com/Zypdyz77/Isolated-Star-Codex/releases/download/v1.2.1/SHA256SUMS.txt) · [发布页面](https://github.com/Zypdyz77/Isolated-Star-Codex/releases) · [首次安装](#首次安装) · [日常使用](#日常使用) · [常见问题](#常见问题) · [卸载](#更新与卸载)
 
 ![特里蒙主题的首页与侧栏，离线预览](assets/light.png)
 
@@ -18,14 +18,14 @@
 | 想要的效果 | 打开方式 |
 | --- | --- |
 | 先看看效果 | 完整解压后双击 **预览.html**，点击「预览对话」和右上角的配色按钮。预览页不会发送消息。 |
-| 星轨、透明对话、侧栏和主题控制台 | 双击 **Ad-Astra-Setup.exe** 安装一次，以后使用原 Codex 快捷方式。 |
+| 星轨、透明对话、侧栏和主题控制台 | 双击 **Isolated-Star-Setup.exe** 安装一次，以后使用原 Codex 快捷方式。 |
 | 只更换原生配色 | 双击 **原生配色.html**，按[导入步骤](#只导入原生配色)操作，无需启动器。 |
 
 ## 首次安装
 
 适用于 Windows x64 应用包版 Codex。已在 `26.1218.6710.0` 上测试。需要已有一个名为 **Codex** 的 Windows 快捷方式（`Codex.lnk`），目标为官方应用或其 AppsFolder 入口。安装器不会新建桌面或开始菜单快捷方式。
 
-1. 下载 [Ad-Astra-Setup.exe](https://github.com/Zypdyz77/Ad-Astra-Codex/releases/download/v1.2.1/Ad-Astra-Setup.exe) 并双击。安装程序已包含主题和插件，首次安装无需手动输入命令。
+1. 下载 [Isolated-Star-Setup.exe](https://github.com/Zypdyz77/Isolated-Star-Codex/releases/download/v1.2.1/Isolated-Star-Setup.exe) 并双击。安装程序已包含主题和插件，首次安装无需手动输入命令。
 2. 确认显示的快捷方式路径。如果系统桌面没有 `Codex.lnk`，请在弹出的窗口选择你平时使用的快捷方式。安装程序备份原文件，保留名称、位置和原有自定义图标，更新启动目标。
 3. 如果 Codex 已打开，保存工作并从系统托盘完全退出。以后直接双击原来的 **Codex**。打开「设置 → 插件」，启用「Isolated Star · 孤星主题」。按 **Ctrl + Alt + J** 打开控制台。
 
@@ -73,15 +73,15 @@
 
 ## 更新与卸载
 
-**从 v1.1.4 升级**　保存工作，完全退出 Codex 和旧启动器。运行新版 **Ad-Astra-Setup.exe**，选择原来指向官方 Codex 的快捷方式。此后从该快捷方式启动。若旧插件市场指向手动解压的目录，请保留该目录。旧版插件名称可能仍显示为 Ad Astra，开关继续有效。
+**从 v1.1.4 升级**　保存工作，完全退出 Codex 和旧启动器。运行新版 **Isolated-Star-Setup.exe**，选择原来指向官方 Codex 的快捷方式。此后从该快捷方式启动。若旧插件市场指向手动解压的目录，请保留该目录。沿用旧市场时，开关可能仍显示旧名称，功能不受影响。
 
-**已使用新版安装程序**　保存工作并完全退出 Codex，重新双击 **Ad-Astra-Setup.exe**。选择「是」更新或修复，选择「否」卸载，「取消」保持现状。
+**已使用新版安装程序**　保存工作并完全退出 Codex，重新双击 **Isolated-Star-Setup.exe**。选择「是」更新或修复，选择「否」卸载，「取消」保持现状。
 
 卸载会还原仍指向孤星的快捷方式，只移除本次安装新增的插件和市场，保留原有手动安装及原生外观设置。若快捷方式已被删除或改作其他用途，卸载不会重建或覆盖它。原始备份在 `%LOCALAPPDATA%\Ad-Astra-Codex\Codex.lnk.bak`，需要手动恢复时请在卸载前另存备份。
 
 ## 源码与验证
 
-- 在项目根目录运行 `.\launcher\build.ps1`，使用 .NET Framework 64 位 C# 编译器生成 `Ad-Astra-Setup.exe`。安装器内置插件、许可和辅助程序。插件版本 1.3.1，主题版本 1.2.1。
+- 在项目根目录运行 `.\launcher\build.ps1`，使用 .NET Framework 64 位 C# 编译器生成 `Isolated-Star-Setup.exe`。安装器内置插件、许可和辅助程序。插件版本 1.3.1，主题版本 1.2.1。
 - 运行 `.\launcher\setup-test.ps1`，在临时目录使用独立的 CODEX_HOME 验证安装、关闭状态保留、重复安装、拒绝无关快捷方式和卸载恢复。需要支持插件管理的 codex.exe。
 - 运行 **预览.html** 可以离线试用。在地址末尾添加 `#test` 并刷新，左下角会显示自动检查结果。
 - 渲染代码位于 `main.js`、`sidebar.js`、`styles` 和 `themes`。主题偏好保存在本机，不单独请求账户用量。

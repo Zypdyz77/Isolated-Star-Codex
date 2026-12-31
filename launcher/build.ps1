@@ -6,7 +6,7 @@ $code = ($manifest.renderer | ForEach-Object { [IO.File]::ReadAllText((Join-Path
 $code = $code.Replace('window.codexPlus.extension(ctx=>','extension(ctx=>')
 $bridge = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'bridge.js'))
 $bundle = Join-Path $PSScriptRoot 'theme.generated.js'
-$exe = Join-Path $base 'Ad-Astra-Setup.exe'
+$exe = Join-Path $base 'Isolated-Star-Setup.exe'
 $test = Join-Path $PSScriptRoot 'contrast-test.js'
 $ico = Join-Path $base 'assets\launcher.ico'
 $src = Join-Path $PSScriptRoot 'Launcher.cs'

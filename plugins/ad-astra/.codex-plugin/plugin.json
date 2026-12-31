@@ -6,7 +6,7 @@
   "interface": {
     "displayName": "Isolated Star · 孤星主题",
     "shortDescription": "从安装时选定的快捷方式打开 Codex 后，在此随时启停主题。",
-    "longDescription": "首次运行 Ad-Astra-Setup.exe，之后使用安装时选定的原快捷方式打开 Codex。打开开关即可加载孤星，关闭即可恢复原界面。按 Ctrl + Alt + J 调整主题。从官方入口直接启动时，仅提供原生配色码和使用说明。",
+    "longDescription": "首次运行 Isolated-Star-Setup.exe，之后使用安装时选定的原快捷方式打开 Codex。打开开关即可加载孤星，关闭即可恢复原界面。按 Ctrl + Alt + J 调整主题。从官方入口直接启动时，仅提供原生配色码和使用说明。",
     "category": "Productivity",
     "brandColor": "#B93A32",
     "logo": "./assets/icon.svg",
